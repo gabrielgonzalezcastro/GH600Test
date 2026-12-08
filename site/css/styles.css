@@ -38,6 +38,9 @@ button.link { border: 0; background: none; color: var(--muted); text-decoration:
 .qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .pill { background: var(--sel); color: var(--primary); border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 600; }
 .pill.kind { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+.pill.fixed { background: var(--warn-bg); color: var(--text); }
+.correction { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--warn-bg); font-size: 14px; overflow-wrap: anywhere; }
+.correction .ex-h { margin-top: 0; } .correction p { margin: 8px 0; } .correction a { color: var(--primary); }
 .bar { height: 4px; background: var(--line); border-radius: 4px; margin-bottom: 14px; } .bar i { display: block; height: 100%; background: var(--primary); border-radius: 4px; }
 .qtext p { margin: 8px 0; } .qtext li { margin-left: 20px; }
 .casebox { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin-bottom: 12px; background: var(--bg); }

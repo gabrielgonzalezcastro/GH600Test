@@ -12,8 +12,8 @@ python tools/validate.py   # sanity checks
 ```
 - Drag-drop / hotspot answers are stored by hand in `tools/transcribed_*.json` (keyed by question id), because the PDFs only contain them as images.
 - Explanations are in `tools/explanations_*.json`.
-- To override a multiple-choice answer, add it to `tools/answer_overrides.json`, for example `{"2": {"answer": ["D"]}}`, and update that question's explanation to match. For drag-drop / hotspot answers, edit `tools/transcribed_*.json`.
-- `tools/disputed_answers.md` lists the source answers that look wrong.
+- Corrections of wrong PDF answers go in `tools/answer_overrides.json`; the site labels those questions and shows the PDF's solution. Each entry needs a `reason` (and optionally a `url`), plus `"answer": ["D"]` for multiple choice or `"rows": {"1": "No"}` (row index from 0) for match / hotspot rows. Update the question's explanation to match.
+- `tools/disputed_answers.md` lists the corrected and still-doubtful answers.
 
 These hand-written files and the PDFs are gitignored (not in the repo), so keep your own backup.
 

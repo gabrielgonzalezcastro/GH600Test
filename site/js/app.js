@@ -174,6 +174,7 @@ window.startApp = (DATA) => {
       h("div", { class: "qhead" },
         h("span", { class: "pill" }, `${S.idx + 1} / ${S.order.length}`),
         h("span", { class: "pill kind" }, kindLabel(q)),
+        q.correction ? h("span", { class: "pill fixed" }, "Corrected answer") : null,
         h("span", { class: "muted small" }, `#${q.id} · ${q.topic.replace(/^Topic (\d+), /, "Topic $1: ")}`)),
       h("div", { class: "bar" }, h("i", { style: `width:${100 * (S.idx + 1) / S.order.length}%` })),
       caseBox,
@@ -194,7 +195,7 @@ window.startApp = (DATA) => {
     function doCheck() { if (S.mode !== "practice") return; const g = view.grade(); store.results[id] = g.correct === true; Store.save(); showResult(false); }
     function showResult() {
       const g = view.grade(); view.reveal(); view.lock(); btnCheck.hidden = true;
-      explain.replaceChildren(...[buildExplanation(q, view)].filter(Boolean));
+      explain.replaceChildren(...[buildCorrection(q, view), buildExplanation(q, view)].filter(Boolean));
       const r = $("retry"); if (r) r.hidden = false;
       if (g.correct === null) return;
       banner.hidden = false; banner.className = "banner " + (g.correct ? "ok" : "bad");
@@ -202,6 +203,18 @@ window.startApp = (DATA) => {
       banner.textContent = (g.correct ? "✓ Correct" : "✗ Incorrect") + partial;
     }
     function retry() { delete store.results[id]; delete store.answers[id]; Store.save(); quiz(); }
+  }
+  // shown after the answer is revealed when the PDF's answer was corrected
+  function buildCorrection(q, view) {
+    const c = q.correction; if (!c) return null;
+    const L = k => (view.letterOf && view.letterOf[k]) || k;
+    const lines = c.pdfRows
+      ? c.pdfRows.map(r => h("div", {}, `${r.label.replace(/[.:]\s*$/, "")} → `, h("b", {}, r.answer)))
+      : (c.pdfAnswer || []).map(k => h("div", {}, h("b", {}, `${L(k)}. ${(q.options.find(o => o.key === k) || {}).text || ""}`)));
+    return h("div", { class: "correction" },
+      h("div", { class: "ex-h" }, "The PDF's solution"), lines,
+      h("p", {}, h("b", {}, "Why it was corrected: "), c.reason),
+      c.url ? h("a", { href: c.url, target: "_blank", rel: "noopener" }, "Reference") : null);
   }
   // "Explanation" block: Correct Answer / Incorrect Answers (MCQ: keyed by option letter; other types: lists)
   function buildExplanation(q, view) {

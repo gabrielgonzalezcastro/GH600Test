@@ -1,5 +1,5 @@
 """raw.json (+ tools/transcribed.json overlay) -> site/data/questions.json"""
-import json, re, os, collections, struct
+import json, re, os, collections, copy, struct
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 raw = json.load(open(os.path.join(ROOT, "tools", "raw.json"), encoding="utf-8"))
@@ -153,8 +153,11 @@ for q in raw:
         o["text"] = fix(o["text"])
     kind = q["kind0"]
     ans = list(q["answer_text"]) if q["answer_text"] else None
-    if str(q["id"]) in OVERRIDES:
-        ans = OVERRIDES[str(q["id"])]["answer"]
+    # corrections of answers the PDF gets wrong; the PDF's answer is kept so the site can show it
+    override = OVERRIDES.get(str(q["id"]))
+    pdf_ans = ans
+    if override and "answer" in override:
+        ans = override["answer"]
     choose = None
     mm = re.search(r"(?:Which|What are) (two|three|four|five)\b|Select (two|three|four) ", " ".join(stem), re.I)
     if mm:
@@ -172,6 +175,19 @@ for q in raw:
             d["options"] = t["options"]; d["images"] = []
         else:
             d["interactive"] = t
+    if override:
+        fixed = {"reason": override["reason"], "url": override.get("url")}
+        if "rows" in override:  # drag-drop / hotspot: {"row index": "corrected value"}
+            t = copy.deepcopy(d["interactive"])
+            fixed["pdfRows"] = []
+            for i, value in override["rows"].items():
+                row = t["rows"][int(i)]
+                fixed["pdfRows"].append({"label": row["label"], "answer": row["answer"]})
+                row["answer"] = value
+            d["interactive"] = t
+        else:
+            fixed["pdfAnswer"] = pdf_ans
+        d["correction"] = fixed
     if str(q["id"]) in EXPL:
         d["explanation"] = EXPL[str(q["id"])]
     out.append(d)
