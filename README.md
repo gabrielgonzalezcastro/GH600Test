@@ -1,0 +1,30 @@
+# GH-600 Practice Exam site
+
+96 practice questions for Microsoft GH-600 (Developing in Agentic AI Systems).
+
+Open `site/index.html` directly, or serve the folder: `python -m http.server --directory site`.
+
+## Regenerating the data
+```
+python tools/extract.py    # PDFs in Questions/ -> tools/raw.json + site/img/
+python tools/build.py      # raw.json + hand-written data -> site/data/questions.json(.js)
+python tools/validate.py   # sanity checks
+```
+- Drag-drop / hotspot answers are stored by hand in `tools/transcribed_*.json` (keyed by question id), because the PDFs only contain them as images.
+- Explanations are in `tools/explanations_*.json`.
+- To override a multiple-choice answer, add it to `tools/answer_overrides.json`, for example `{"2": {"answer": ["D"]}}`, and update that question's explanation to match. For drag-drop / hotspot answers, edit `tools/transcribed_*.json`.
+- `tools/disputed_answers.md` lists the source answers that look wrong.
+
+These hand-written files and the PDFs are gitignored (not in the repo), so keep your own backup.
+
+## Login / encryption
+The deployed site ships `site/data/questions.enc.json` (AES-256-GCM, key from username + password via PBKDF2) and decrypts it in the browser.
+The unencrypted copy (`site/data/questions.json` and `questions.local.js`) is gitignored and stays on your machine;
+when `questions.local.js` exists, the site opens without a login.
+```
+python tools/build.py      # regenerate the unencrypted data
+python tools/encrypt.py    # prompts for username/password -> site/data/questions.enc.json
+```
+Commit `questions.enc.json` and push. Username is case-insensitive. The images in `site/img/` are not encrypted.
+
+Practice mode can be limited to chosen topics (checkboxes on the home screen); each topic selection remembers its own position for Resume. Exam mode draws from all questions.
