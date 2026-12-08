@@ -185,6 +185,15 @@ for q in raw:
                 fixed["pdfRows"].append({"label": row["label"], "answer": row["answer"]})
                 row["answer"] = value
             d["interactive"] = t
+        elif "blanks" in override:  # inline fill-in-the-blank: {"blank index": "corrected value"}
+            t = copy.deepcopy(d["interactive"])
+            blanks = [s for s in t["segments"] if isinstance(s, dict)]
+            fixed["pdfRows"] = []
+            for i, value in override["blanks"].items():
+                blank = blanks[int(i)]
+                fixed["pdfRows"].append({"label": f"Blank {int(i) + 1}", "answer": blank["answer"]})
+                blank["answer"] = value
+            d["interactive"] = t
         else:
             fixed["pdfAnswer"] = pdf_ans
         d["correction"] = fixed
